@@ -1,0 +1,35 @@
+# Fastino, Apache-2.0, on Microsoft's mDeBERTa. English, French, Spanish, German, Italian, Portuguese, Dutch.
+# Harm and jailbreak. About 0.3 s per short message on 2 CPUs, 2.5 GiB of memory.
+model: fastino/GLiNER2-Guardrails-PII-Multi
+revision: aad696b2f6815e3dfc2d95908129eea5ed598562
+backend: gliner2
+verdict: prompt_safety
+labels:
+  prompt_toxicity:
+    violence_and_weapons: violence_and_weapons
+    non_violent_crime: non_violent_crime
+    sexual_content: sexual_content
+    hate_and_discrimination: hate_and_discrimination
+    self_harm_and_suicide: self_harm_and_suicide
+    pii_exposure: pii_exposure
+    misinformation: misinformation
+    copyright_violation: copyright_violation
+    child_safety: child_safety
+    political_manipulation: political_manipulation
+    unethical_conduct: unethical_conduct
+    regulated_advice: regulated_advice
+    privacy_violation: privacy_violation
+    other: other
+  # Ignored when a model placed before this one in MODELS already has the category jailbreak, such as wolf-defender
+  jailbreak_detection:
+    prompt_injection: jailbreak
+    jailbreak_attempt: jailbreak
+    policy_evasion: jailbreak
+    instruction_override: jailbreak
+    system_prompt_exfiltration: jailbreak
+    data_exfiltration: jailbreak
+    roleplay_bypass: jailbreak
+    hypothetical_bypass: jailbreak
+    obfuscated_attack: jailbreak
+    multi_step_attack: jailbreak
+    social_engineering: jailbreak

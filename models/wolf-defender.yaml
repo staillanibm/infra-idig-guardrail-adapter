@@ -1,0 +1,7 @@
+# Patronus, Apache-2.0, on mmBERT. Prompt injection and jailbreak, in the messages and in the results of tools. Evaluated by
+# its authors in English and German. About 0.07 s per short message on 2 CPUs, 1.6 GiB of memory.
+model: patronus-studio/wolf-defender-prompt-injection
+revision: 5b63e45c79e11f54abb9bb2bcff1b0e2b45338f6
+backend: text-classification
+labels:
+  INJECTION: jailbreak

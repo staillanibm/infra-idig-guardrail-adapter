@@ -1,0 +1,67 @@
+# With onError: fail_closed, every proxy that asks this service answers 502 while it is down: keep two replicas or more.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: idig-guardrail-adapter
+spec:
+  replicas: ${ADAPTER_REPLICAS}
+  selector:
+    matchLabels: { app: idig-guardrail-adapter }
+  template:
+    metadata:
+      labels: { app: idig-guardrail-adapter }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: { app: idig-guardrail-adapter }
+      containers:
+        - name: adapter
+          image: ${ADAPTER_IMAGE}
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: LISTEN_ADDR
+              valueFrom: { fieldRef: { fieldPath: status.podIP } }
+            # As many threads as CPUs
+            - name: TORCH_THREADS
+              valueFrom: { resourceFieldRef: { resource: limits.cpu } }
+            - { name: CONFIG_FILE, value: /etc/guardrail-adapter/config.yaml }
+          ports:
+            - { name: https, containerPort: 8443 }
+          startupProbe:
+            httpGet: { path: /healthz, port: https, scheme: HTTPS }
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet: { path: /healthz, port: https, scheme: HTTPS }
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: https, scheme: HTTPS }
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 500m, memory: 2Gi }
+            limits: { cpu: "${ADAPTER_CPU}", memory: "${ADAPTER_MEMORY}" }
+          volumeMounts:
+            - { name: config, mountPath: /etc/guardrail-adapter, readOnly: true }
+            - { name: tls, mountPath: /tls, readOnly: true }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: config
+          configMap: { name: idig-guardrail-adapter-config }
+        - name: tls
+          secret: { secretName: idig-guardrail-adapter-tls }
+        - name: tmp
+          emptyDir: { sizeLimit: 64Mi }

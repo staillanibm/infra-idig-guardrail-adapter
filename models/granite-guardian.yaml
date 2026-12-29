@@ -1,0 +1,10 @@
+# IBM, Apache-2.0. Trained in English. It answers Yes or No, without a category: everything is reported as other.
+model: ibm-granite/granite-guardian-3.1-2b
+revision: 81145486e85c6c82c01e759c0356d9d6da4d21a5
+backend: text-generation
+templateArgs:
+  guardian_config: { risk_name: harm }
+safe: ^No
+unsafe: ^Yes
+labels:
+  ^Yes: other

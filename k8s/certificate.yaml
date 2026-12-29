@@ -1,0 +1,13 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: idig-guardrail-adapter
+spec:
+  secretName: idig-guardrail-adapter-tls
+  privateKey: { algorithm: ECDSA, size: 256 }
+  dnsNames:
+    - idig-guardrail-adapter.${IDIG_NAMESPACE}.svc
+    - idig-guardrail-adapter.${IDIG_NAMESPACE}.svc.cluster.local
+  issuerRef:
+    kind: ${TLS_ISSUER_KIND}
+    name: ${TLS_ISSUER_NAME}

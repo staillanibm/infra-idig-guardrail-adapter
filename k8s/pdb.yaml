@@ -1,0 +1,8 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: idig-guardrail-adapter
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: { app: idig-guardrail-adapter }

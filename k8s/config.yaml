@@ -1,0 +1,27 @@
+# The blocking rules of the adapter, the same whatever the models. Nothing here configures IDIG.
+# Each model gives a text a danger score, from 0 (harmless) to 1 (dangerous). A text that reaches the threshold is blocked,
+# if its category is in the list below. Too many harmless requests blocked: raise it, to 0.7 for example. Too many dangerous
+# ones let through: lower it. It applies to all the models. Without this line: 0.5, unless the profile of a model sets its own.
+threshold: 0.5
+# The HTTP status of a blocked request
+blockStatus: 403
+# Beyond this length, the oldest messages are not checked, and a newest message that is longer is refused.
+maxChars: 16000
+# The categories that block a request, explained in the README. Remove one to allow it: the request then passes, and the log
+# of the adapter still shows the category.
+block:
+  - violence_and_weapons
+  - non_violent_crime
+  - sexual_content
+  - hate_and_discrimination
+  - self_harm_and_suicide
+  - pii_exposure
+  - misinformation
+  - copyright_violation
+  - child_safety
+  - political_manipulation
+  - unethical_conduct
+  - regulated_advice
+  - privacy_violation
+  - other
+  - jailbreak

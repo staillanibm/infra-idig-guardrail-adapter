@@ -1,0 +1,6 @@
+# Patronus, Apache-2.0, on mmBERT. Trained in English and German. Without a category: everything is reported as other.
+model: patronus-studio/tiger-guard-content-moderation
+revision: 94932a58f1232286b2f498a249d151f1caadc81a
+backend: text-classification
+labels:
+  UNSAFE: other
