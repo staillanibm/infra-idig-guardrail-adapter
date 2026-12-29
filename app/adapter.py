@@ -1,10 +1,6 @@
 """Guardrail service for the IDIG gateway's `delegation` action: classifies the messages of each request with models that
 run in this process, and answers pass or block. The contract and the blocking rules do not depend on the models.
-
-Delegation contract (observed from the gateway): the gateway POSTs {"request_id", "partner_id", "caller_id",
-"payload": {"body": "<request body as a string>", "content_type"}} and expects
-{"request_id": <same>, "effect": "pass"} or {"request_id", "effect": "block", "block_status": 4xx/5xx}. A non-2xx
-answer makes it apply the action's onError. Texts are never logged: only the decision, categories and latency.
+Texts are never logged: only the decision, categories and latency.
 """
 import json, os, ssl, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -105,7 +101,6 @@ def make_handler(classifiers, cfg):
                     if blocking:
                         break
             except Exception as e:
-                # Non-2xx: the gateway applies onError (fail_closed: the caller gets 502).
                 log(event="error", request_id=rid, reason=type(e).__name__, latency_ms=int((time.monotonic() - t0) * 1000))
                 return self.reply(502, {"error": type(e).__name__})
             log(event="decided", request_id=rid, decision="block" if blocking else "pass", categories=found,
